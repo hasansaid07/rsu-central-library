@@ -142,7 +142,7 @@ router.post('/staff', verifyToken, requireAdmin, async (req, res) => {
   const { staffId, fullName, title, facultyId, departmentId, phone } = req.body;
   try {
     const s = await prisma.staffDirectory.create({
-      data: { staffId, fullName, title, facultyId, departmentId, phone },
+      data: { staffId, fullName, title, facultyId: facultyId || null, departmentId: departmentId || null, phone },
     });
     await recordAudit(req.user.id, req.user.role, 'CREATE_STAFF', `Mas'uul cusub la daray: ${fullName} (${title})`, staffId);
     res.status(201).json(s);

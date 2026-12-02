@@ -83,14 +83,14 @@ model StaffDirectory {
   staffId      String        @unique
   fullName     String
   title        StaffTitle
-  facultyId    String
-  departmentId String
+  facultyId    String?
+  departmentId String?
   phone        String
   status       AccountStatus @default(ACTIVE)
   createdAt    DateTime      @default(now())
 
-  faculty    Faculty    @relation(fields: [facultyId], references: [id])
-  department Department @relation(fields: [departmentId], references: [id])
+  faculty    Faculty?    @relation(fields: [facultyId], references: [id])
+  department Department? @relation(fields: [departmentId], references: [id])
 }
 
 model Student {
