@@ -1,0 +1,284 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  LIBRARIAN
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CopyStatus {
+  AVAILABLE
+  BORROWED
+  DAMAGED
+  LOST
+  RESERVED
+  MAINTENANCE
+}
+
+enum StaffTitle {
+  DEAN
+  TEACHER
+  ACADEMIC_ADVISOR
+}
+
+enum BorrowerType {
+  STUDENT
+  TEACHER
+}
+
+model User {
+  id           String        @id @default(uuid())
+  fullName     String
+  username     String        @unique
+  passwordHash String
+  role         UserRole      @default(LIBRARIAN)
+  phone        String?
+  status       AccountStatus @default(ACTIVE)
+  lastLogin    DateTime?
+  createdAt    DateTime      @default(now())
+  auditLogs    AuditLog[]
+}
+
+model Faculty {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  createdAt   DateTime     @default(now())
+  departments Department[]
+  students    Student[]
+  teachers    Teacher[]
+  staff       StaffDirectory[]
+  theses      ThesisRecord[]
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String
+  facultyId String
+  createdAt DateTime @default(now())
+
+  faculty  Faculty          @relation(fields: [facultyId], references: [id])
+  students Student[]
+  teachers Teacher[]
+  staff    StaffDirectory[]
+  theses   ThesisRecord[]
+
+  @@unique([name, facultyId])
+}
+
+model StaffDirectory {
+  id           String        @id @default(uuid())
+  staffId      String        @unique
+  fullName     String
+  title        StaffTitle
+  facultyId    String
+  departmentId String
+  phone        String
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+
+  faculty    Faculty    @relation(fields: [facultyId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+}
+
+model Student {
+  id           String        @id @default(uuid())
+  studentId    String        @unique
+  firstName    String
+  middleName   String?
+  lastName     String
+  gender       String?
+  facultyId    String
+  departmentId String
+  shift        String
+  academicYear String
+  batch        String?
+  phone        String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+
+  faculty    Faculty            @relation(fields: [facultyId], references: [id])
+  department Department         @relation(fields: [departmentId], references: [id])
+  borrowings StudentBorrowing[]
+}
+
+model Teacher {
+  id               String        @id @default(uuid())
+  teacherId        String        @unique
+  fullName         String
+  facultyId        String
+  departmentId     String
+  phone            String
+  shift            String?
+  employmentStatus String        @default("ACTIVE")
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+
+  faculty    Faculty            @relation(fields: [facultyId], references: [id])
+  department Department         @relation(fields: [departmentId], references: [id])
+  borrowings TeacherBorrowing[]
+}
+
+model Book {
+  id              String     @id @default(uuid())
+  isbn            String     @unique
+  title           String
+  author          String
+  publisher       String?
+  publicationYear Int?
+  edition         String?
+  category        String
+  subject         String?
+  language        String     @default("English")
+  description     String?
+  createdAt       DateTime   @default(now())
+  copies          BookCopy[]
+
+  @@index([title, isbn, author])
+}
+
+model BookCopy {
+  id              String     @id @default(uuid())
+  bookId          String
+  accessionNumber String     @unique
+  barcode         String?
+  shelfLocation   String?
+  condition       String     @default("Good")
+  status          CopyStatus @default(AVAILABLE)
+  createdAt       DateTime   @default(now())
+
+  book         Book                   @relation(fields: [bookId], references: [id])
+  studentItems StudentBorrowingItem[]
+  teacherItems TeacherBorrowingItem[]
+}
+
+model StudentBorrowing {
+  id                   String                 @id @default(uuid())
+  transactionNumber    String                 @unique
+  studentId            String
+  responsibleName      String
+  responsibleTitle     String
+  responsiblePhone     String
+  borrowDate           DateTime               @default(now())
+  dueDate              DateTime
+  appliedMaxBooks      Int
+  appliedPeriodDays    Int
+  notes                String?
+  registeredBy         String
+  items                StudentBorrowingItem[]
+  followups            BorrowingFollowup[]
+
+  student Student @relation(fields: [studentId], references: [id])
+}
+
+model StudentBorrowingItem {
+  id            String    @id @default(uuid())
+  transactionId String
+  copyId        String
+  status        String    @default("BORROWED") // BORROWED, RETURNED, DAMAGED
+  returnDate    DateTime?
+  returnedBy    String?
+  returnNotes   String?
+
+  transaction StudentBorrowing @relation(fields: [transactionId], references: [id])
+  copy        BookCopy         @relation(fields: [copyId], references: [id])
+}
+
+model TeacherBorrowing {
+  id                String                 @id @default(uuid())
+  transactionNumber String                 @unique
+  teacherId         String
+  borrowDate        DateTime               @default(now())
+  dueDate           DateTime
+  appliedMaxBooks   Int
+  appliedPeriodDays Int
+  notes             String?
+  registeredBy      String
+  items             TeacherBorrowingItem[]
+  followups         BorrowingFollowup[]
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+}
+
+model TeacherBorrowingItem {
+  id            String    @id @default(uuid())
+  transactionId String
+  copyId        String
+  status        String    @default("BORROWED") // BORROWED, RETURNED, DAMAGED
+  returnDate    DateTime?
+  returnedBy    String?
+  returnNotes   String?
+
+  transaction TeacherBorrowing @relation(fields: [transactionId], references: [id])
+  copy        BookCopy         @relation(fields: [copyId], references: [id])
+}
+
+model ThesisRecord {
+  id              String   @id @default(uuid())
+  thesisTitle     String
+  studentIdNumber String?
+  studentFullName String
+  supervisorName  String
+  academicYear    String
+  facultyId       String
+  departmentId    String
+  batch           String
+  researchTopic   String
+  accessionNumber String   @unique
+  shelfLocation   String?
+  notes           String?
+  registeredBy    String
+  createdAt       DateTime @default(now())
+
+  faculty    Faculty    @relation(fields: [facultyId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+
+  @@index([thesisTitle, supervisorName, academicYear])
+}
+
+model BorrowingPolicy {
+  id             String       @id @default(uuid())
+  borrowerType   BorrowerType @unique
+  maxBooks       Int
+  borrowDays     Int
+  maxRenewals    Int          @default(1)
+  isActive       Boolean      @default(true)
+  effectiveDate  DateTime     @default(now())
+}
+
+model BorrowingFollowup {
+  id                 String   @id @default(uuid())
+  studentBorrowingId String?
+  teacherBorrowingId String?
+  actionTaken        String   // Reminder sent, Student contacted, Dean contacted, etc.
+  promisedReturnDate DateTime?
+  notes              String?
+  isCaseClosed       Boolean  @default(false)
+  recordedBy         String
+  createdAt          DateTime @default(now())
+
+  studentBorrowing StudentBorrowing? @relation(fields: [studentBorrowingId], references: [id])
+  teacherBorrowing TeacherBorrowing? @relation(fields: [teacherBorrowingId], references: [id])
+}
+
+model AuditLog {
+  id              String   @id @default(uuid())
+  userId          String?
+  userRole        String
+  action          String
+  description     String
+  recordReference String?
+  createdAt       DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+}
