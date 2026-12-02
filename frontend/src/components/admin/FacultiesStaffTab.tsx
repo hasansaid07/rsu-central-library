@@ -15,7 +15,45 @@ export function FacultiesTab({ faculties, postData }: { faculties: any[]; postDa
         </form>
         <form onSubmit={(e) => { e.preventDefault(); postData("departments", deptForm, () => setDeptForm({ name: "", facultyId: "" })); }} className="bg-white p-5 rounded-xl border space-y-3">
           <h3 className="font-bold text-sm text-[#0a2540]">Add Department</h3>
-          <select required value={deptForm.facultyId} onChange={(e) =><option value="Student Affairs Officer">Student Affairs Officer</option><option value="Academic Advisor">Academic Advisor</option><option value="Head of Department">Head of Department</option><option value="Faculty Dean">Faculty Dean</option><option value="Registrar Officer">Registrar Officer</option></select>
+          <select required value={deptForm.facultyId} onChange={(e) => setDeptForm({ ...deptForm, facultyId: e.target.value })} className="w-full p-2 border rounded text-sm">
+            <option value="">-- Select Faculty --</option>
+            {faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+          <input required placeholder="Department Name" value={deptForm.name} onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })} className="w-full p-2 border rounded text-sm" />
+          <button type="submit" className="w-full bg-emerald-700 text-white py-2 rounded text-sm font-semibold">Save Department</button>
+        </form>
+      </div>
+      <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {faculties.map((f) => (
+          <div key={f.id} className="bg-white p-4 rounded-xl border">
+            <h4 className="font-bold text-[#0a4d8c] border-b pb-1 mb-2">{f.name}</h4>
+            <ul className="text-xs space-y-1 text-slate-700">
+              {f.departments.map((d: any) => <li key={d.id}>• {d.name}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StaffTab({ staffList, faculties, postData }: { staffList: any[]; faculties: any[]; postData: any }) {
+  const [form, setForm] = useState({ staffId: "", fullName: "", title: "DEAN", facultyId: "", departmentId: "", phone: "" });
+  const depts = faculties.find((f) => f.id === form.facultyId)?.departments || [];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <form onSubmit={(e) => { e.preventDefault(); postData("staff", form, () => setForm({ staffId: "", fullName: "", title: "DEAN", facultyId: "", departmentId: "", phone: "" })); }} className="bg-white p-5 rounded-xl border space-y-3 h-fit">
+        <h3 className="font-bold text-sm text-[#0a2540]">Add Responsible Staff</h3>
+        <input required placeholder="Staff ID" value={form.staffId} onChange={(e) => setForm({ ...form, staffId: e.target.value })} className="w-full p-2 border rounded text-sm" />
+        <input required placeholder="Full Name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className="w-full p-2 border rounded text-sm" />
+        <select value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full p-2 border rounded text-sm">
+          <option value="DEAN">Dean</option>
+          <option value="TEACHER">Teacher</option>
+          <option value="STUDENT_AFFAIRS_OFFICER">Student Affairs Officer</option>
+          <option value="ACADEMIC_ADVISOR">Academic Advisor</option>
+          <option value="HEAD_OF_DEPARTMENT">Head of Department</option>
+        </select>
         <select required value={form.facultyId} onChange={(e) => setForm({ ...form, facultyId: e.target.value, departmentId: "" })} className="w-full p-2 border rounded text-sm">
           <option value="">-- Select Faculty --</option>
           {faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}

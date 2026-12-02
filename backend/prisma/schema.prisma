@@ -30,6 +30,8 @@ enum StaffTitle {
   DEAN
   TEACHER
   ACADEMIC_ADVISOR
+  STUDENT_AFFAIRS_OFFICER
+  HEAD_OF_DEPARTMENT
 }
 
 enum BorrowerType {
