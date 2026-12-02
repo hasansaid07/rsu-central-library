@@ -26,8 +26,7 @@ export default function PoliciesReportsTab({ stats, books, isAdmin }: { stats: a
   };
 
   const handlePrint = () => {
-    const win = window.open("", "_blank", "width=1000,height=800");
-    if (!win) return;
+    const ifr = document.createElement("iframe"); ifr.style.display = "none"; document.body.appendChild(ifr); const win = ifr.contentWindow; if (!win) return;
     const logoUrl = window.location.origin + "/rsu-logo.png";
     const today = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
     const rowsHtml = books.map((b, idx) => {
@@ -59,7 +58,7 @@ export default function PoliciesReportsTab({ stats, books, isAdmin }: { stats: a
       "<div style='margin-top:45px;display:flex;justify-content:space-between;padding-top:16px;font-size:11px;'>" +
       "<div style='width:42%;border-top:1.5px solid #334155;padding-top:6px;'><strong>Prepared By:</strong><br/>Chief Librarian, Central Library<br/>Red Sea University</div>" +
       "<div style='width:42%;border-top:1.5px solid #334155;padding-top:6px;text-align:right;'><strong>Approved By & Stamp:</strong><br/>Office of Academic Affairs<br/>Red Sea University</div></div>" +
-      "<script>window.onload=function(){setTimeout(function(){window.print();},300);}</script></body></html>";
+      "<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300);}</script></body></html>";
     win.document.write(html);
     win.document.close();
   };
