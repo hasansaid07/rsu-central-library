@@ -13,6 +13,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function LibrarianDashboardPage() {
   const [tab, setTab] = useState<LibTab>("stu_borrow");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [stats, setStats] = useState<any>({});
   const [students, setStudents] = useState<any[]>([]);
@@ -80,11 +81,34 @@ export default function LibrarianDashboardPage() {
     router.push("/");
   };
 
+  const navItems = [
+    { id: "stu_borrow", label: "Student Borrowing" },
+    { id: "tea_borrow", label: "Teacher Borrowing" },
+    { id: "returns", label: "Returns & Overdue" },
+    { id: "theses", label: "Thesis & Research" },
+    { id: "reports", label: "Policies & Reports" },
+    { id: "students", label: "Student Directory" },
+    { id: "teachers", label: "Teacher Directory" },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row text-slate-900">
-      <aside className="w-full md:w-64 bg-[#0a2540] text-white flex flex-col justify-between p-5 shrink-0">
+      <div className="md:hidden bg-[#0a2540] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+        <div className="flex items-center gap-2.5">
+          <img src="/rsu-logo.png" alt="RSU" className="w-9 h-9 bg-white rounded-full p-0.5 object-contain" />
+          <div>
+            <h1 className="font-bold text-xs leading-tight">RED SEA UNIVERSITY</h1>
+            <span className="text-[10px] text-emerald-300">Librarian Desk</span>
+          </div>
+        </div>
+        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="bg-[#1268b3] px-3 py-1.5 rounded-lg text-xs font-semibold">
+          {mobileMenuOpen ? "✕ Close" : "☰ Menu"}
+        </button>
+      </div>
+
+      <aside className={(mobileMenuOpen ? "flex " : "hidden ") + "md:flex w-full md:w-64 bg-[#0a2540] text-white flex-col justify-between p-5 shrink-0"}>
         <div>
-          <div className="flex items-center gap-3 pb-6 border-b border-slate-700/70 mb-6">
+          <div className="hidden md:flex items-center gap-3 pb-6 border-b border-slate-700/70 mb-6">
             <img src="/rsu-logo.png" alt="RSU" className="w-11 h-11 bg-white rounded-full p-1 object-contain" />
             <div>
               <h1 className="font-bold text-sm">RED SEA UNIVERSITY</h1>
@@ -92,16 +116,12 @@ export default function LibrarianDashboardPage() {
             </div>
           </div>
           <nav className="space-y-1 text-sm">
-            {[
-              { id: "stu_borrow", label: "Student Borrowing" },
-              { id: "tea_borrow", label: "Teacher Borrowing" },
-              { id: "returns", label: "Returns & Overdue" },
-              { id: "theses", label: "Thesis & Research" },
-              { id: "reports", label: "Policies & Reports" },
-              { id: "students", label: "Student Directory" },
-              { id: "teachers", label: "Teacher Directory" },
-            ].map((item) => (
-              <button key={item.id} onClick={() => setTab(item.id as LibTab)} className={"w-full text-left px-3.5 py-2 rounded-lg font-medium transition " + (tab === item.id ? "bg-[#1268b3] text-white" : "text-slate-300 hover:bg-slate-800")}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => { setTab(item.id as LibTab); setMobileMenuOpen(false); }}
+                className={"w-full text-left px-3.5 py-2.5 rounded-lg font-medium transition " + (tab === item.id ? "bg-[#1268b3] text-white" : "text-slate-300 hover:bg-slate-800")}
+              >
                 {item.label}
               </button>
             ))}
@@ -112,10 +132,11 @@ export default function LibrarianDashboardPage() {
           <button onClick={handleLogout} className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-lg text-xs font-semibold">Sign Out</button>
         </div>
       </aside>
-      <main className="flex-1 p-6 overflow-y-auto">
-        <header className="bg-white p-4 rounded-xl shadow-sm border mb-6 flex justify-between items-center">
-          <h2 className="text-lg font-bold text-[#0a2540]">RSU Central Library — Circulation Desk</h2>
-          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-xs font-semibold">LIBRARIAN</span>
+
+      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+        <header className="bg-white p-3.5 md:p-4 rounded-xl shadow-sm border mb-5 flex justify-between items-center">
+          <h2 className="text-sm md:text-lg font-bold text-[#0a2540]">RSU Central Library — Circulation Desk</h2>
+          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-semibold">LIBRARIAN</span>
         </header>
         {tab === "stu_borrow" && <StudentBorrowTab students={students} staffList={staffList} books={books} faculties={faculties} reload={loadAll} />}
         {tab === "tea_borrow" && <TeacherBorrowTab teachers={teachers} books={books} faculties={faculties} reload={loadAll} />}
