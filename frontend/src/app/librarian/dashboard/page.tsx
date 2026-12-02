@@ -133,7 +133,7 @@ export default function LibrarianDashboardPage() {
         </div>
       </aside>
 
-      <main className="flex-1 p-4 md:p-6 overflow-y-auto">
+      <main className="flex-1 p-4 pb-24 md:p-6 overflow-y-auto">
         <header className="bg-white p-3.5 md:p-4 rounded-xl shadow-sm border mb-5 flex justify-between items-center">
           <h2 className="text-sm md:text-lg font-bold text-[#0a2540]">RSU Central Library — Circulation Desk</h2>
           <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-[11px] font-semibold">LIBRARIAN</span>
